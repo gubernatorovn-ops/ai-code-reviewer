@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Reviewer - GPT-4 Powered Code Analysis</title>
+    <link rel="stylesheet" href="styles.css?v=23">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🤖</span>
+                <h1>AI Code Reviewer</h1>
+            </div>
+            <p class="tagline">GPT-4 powered code analysis • Security • Performance • Best Practices</p>
+            <div class="header-actions">
+                <button id="theme-toggle-btn" class="btn-theme-toggle" title="Toggle theme">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+                <button id="sound-toggle-btn" class="btn-theme-toggle" title="Toggle sound">
+                    <span class="sound-icon-on">🔊</span>
+                    <span class="sound-icon-off hidden">🔇</span>
+                </button>
+                <button id="history-toggle-btn" class="btn-secondary">📜 History</button>
+                <button id="stats-toggle-btn" class="btn-secondary">📊 Stats</button>
+                <button id="chat-toggle-btn" class="btn-secondary">💬 Chat</button>
+                <button id="settings-toggle-btn" class="btn-secondary">⚙️ Settings</button>
+                <button id="sign-in-btn" class="btn-secondary">🔐 Sign In</button>
+                <div id="user-info" class="user-info hidden">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="btn-secondary-small">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- History Sidebar -->
+        <aside id="history-sidebar" class="history-sidebar hidden">
+            <div class="history-header">
+                <h2>📜 Review History</h2>
+                <button id="history-close-btn" class="btn-icon">✕</button>
+            </div>
+            <div class="history-actions">
+                <button id="clear-history-btn" class="btn-secondary-small">Clear All</button>
+            </div>
+
+            <!-- Auto-delete Settings -->
+            <div class="auto-delete-settings">
+                <label for="auto-delete-select">🗑️ Auto-delete after:</label>
+                <select id="auto-delete-select" class="auto-delete-select">
+                    <option value="never">Never</option>
+                    <option value="7">7 days</option>
+                    <option value="30" selected>30 days</option>
+                    <option value="90">90 days</option>
+                </select>
+            </div>
+
+            <div id="history-list" class="history-list">
+                <div class="history-empty">No reviews yet</div>
+            </div>
+        </aside>
+
+        <!-- Welcome Message (for non-authenticated users) -->
+        <div id="welcome-message" class="welcome-section">
+            <h2>Welcome to AI Code Reviewer</h2>
+            <p>Get instant, AI-powered code reviews powered by GPT-4</p>
+            <ul class="features-list">
+                <li>🔒 Security vulnerability detection</li>
+                <li>⚡ Performance optimization suggestions</li>
+                <li>✨ Code quality improvements</li>
+                <li>💡 Best practices recommendations</li>
+            </ul>
+            <p class="sign-in-prompt">Please <button onclick="openLoginModal()" class="link-button">sign in</button> or <button onclick="openRegisterModal()" class="link-button">create an account</button> to start reviewing your code.</p>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main hidden" id="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="code-matrix"></div>
+                <div class="input-header">
+                    <h2>Paste Your Code</h2>
+                    <div class="header-right">
+                        <button id="clear-code-btn" class="btn-clear" title="Clear code">
+                            <span>✕</span> Clear
+                        </button>
+                        <div class="language-selector">
+                            <label for="language">Language:</label>
+                            <select id="language">
+                                <option value="javascript">🟨 JavaScript</option>
+                                <option value="typescript">🔷 TypeScript</option>
+                                <option value="python">🐍 Python</option>
+                                <option value="ruby">💎 Ruby</option>
+                                <option value="go">🔵 Go</option>
+                                <option value="rust">🦀 Rust</option>
+                                <option value="java">☕ Java</option>
+                                <option value="csharp">🎯 C#</option>
+                                <option value="php">🐘 PHP</option>
+                                <option value="sql">🗄️ SQL</option>
+                                <option value="other">📝 Other</option>
+                            </select>
+                        </div>
+                        <div class="severity-selector">
+                            <label for="severity">Severity:</label>
+                            <select id="severity">
+                                <option value="normal" selected>⚖️ Normal</option>
+                                <option value="strict">🔥 Strict</option>
+                                <option value="soft">🌊 Soft</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GitHub Import Section -->
+                <div class="github-import-section">
+                    <button id="github-toggle-btn" class="github-toggle-btn">
+                        <span class="toggle-icon">▶</span>
+                        <span class="github-logo">
+                            <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+                            </svg>
+                        </span>
+                        <span>Import from GitHub</span>
+                    </button>
+                    <div id="github-panel" class="github-panel hidden">
+                        <div class="github-input-group">
+                            <input
+                                type="text"
+                                id="github-url-input"
+                                class="github-url-input"
+                                placeholder="https://github.com/user/repo/blob/main/file.js or raw URL"
+                            >
+                            <button id="load-github-btn" class="btn-github-load">
+                                <span>📥</span> Load Code
+                            </button>
+                        </div>
+                        <p class="github-hint">
+                            💡 Tip: Paste a GitHub file URL or raw content URL
+                        </p>
+                    </div>
+                </div>
+
+                <div class="code-input-wrapper">
+                    <!-- Drag & Drop Zone -->
+                    <div id="drop-zone" class="drop-zone">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📁</span>
+                            <h3>Drag & Drop your code file here</h3>
+                            <p>or</p>
+                            <button id="upload-btn" class="btn-upload">📤 Choose File</button>
+                            <input type="file" id="file-input" accept=".js,.ts,.py,.java,.rb,.go,.rs,.php,.cpp,.c,.cs,.sql,.html,.css,.json,.xml,.yaml,.yml" hidden>
+                            <p class="drop-hint">Supported: .js, .ts, .py, .java, .rb, .go, .rs, .php, .cpp, .c, .cs, .sql, .html, .css, .json, .xml, .yaml</p>
+                        </div>
+                    </div>
+
+                    <!-- File Info (shown after upload) -->
+                    <div id="file-info" class="file-info hidden">
+                        <span class="file-icon">📄</span>
+                        <div class="file-details">
+                            <span id="file-name" class="file-name">filename.js</span>
+                            <span id="file-size" class="file-size">1.2 KB</span>
+                        </div>
+                        <button id="remove-file-btn" class="btn-icon">✕</button>
+                    </div>
+
+                    <textarea
+                        id="code-input"
+                        placeholder="// Paste your code here...
+
+function example() {
+    const password = '12345';
+    eval(userInput);
+    return data;
+}"
+                        spellcheck="false"
+                    ></textarea>
+                    <div class="code-input-glow"></div>
+                </div>
+
+                <div class="input-footer">
+                    <span id="char-count">0 characters</span>
+                    <button id="review-btn" class="btn-primary">
+                        <span class="btn-text">Review Code</span>
+                        <span class="btn-loading">Analyzing...</span>
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="progress-container" class="progress-container hidden">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div id="progress-stage" class="progress-stage">Initializing...</div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="results-section hidden">
+                <!-- Score Card -->
+                <div class="score-card">
+                    <div class="score-circle" id="score-circle">
+                        <span class="score-value" id="score-value">-</span>
+                        <span class="score-label">/10</span>
+                    </div>
+                    <div class="score-info">
+                        <h3 id="score-title">Code Review Complete</h3>
+                        <p id="summary">Analyzing your code...</p>
+                    </div>
+                </div>
+
+                <!-- Issues Tabs -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="security">
+                        🔒 Security
+                        <span class="badge" id="security-count">0</span>
+                    </button>
+                    <button class="tab" data-tab="performance">
+                        ⚡ Performance
+                        <span class="badge" id="performance-count">0</span>
+                    </button>
+                    <button class="tab" data-tab="quality">
+                        ✨ Quality
+                        <span class="badge" id="quality-count">0</span>
+                    </button>
+                    <button class="tab" data-tab="suggestions">
+                        💡 Suggestions
+                        <span class="badge" id="suggestions-count">0</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <div id="security-tab" class="tab-panel active">
+                        <div id="security-issues" class="issues-list"></div>
+                    </div>
+                    <div id="performance-tab" class="tab-panel">
+                        <div id="performance-issues" class="issues-list"></div>
+                    </div>
+                    <div id="quality-tab" class="tab-panel">
+                        <div id="quality-issues" class="issues-list"></div>
+                    </div>
+                    <div id="suggestions-tab" class="tab-panel">
+                        <div id="suggestions-list" class="issues-list"></div>
+                    </div>
+                </div>
+
+                <!-- Refactored Code -->
+                <div id="refactored-section" class="refactored-section hidden">
+                    <div class="refactored-header">
+                        <h3>📝 Suggested Refactoring</h3>
+                        <div class="refactored-actions">
+                            <button id="toggle-diff-btn" class="btn-secondary-small">
+                                <span class="diff-icon-off">Show Diff</span>
+                                <span class="diff-icon-on hidden">Show Code</span>
+                            </button>
+                            <button id="copy-refactored" class="btn-secondary-small">Copy Code</button>
+                        </div>
+                    </div>
+
+                    <div id="code-view" class="code-view">
+                        <pre><code id="refactored-code"></code></pre>
+                    </div>
+
+                    <div id="diff-view" class="diff-view hidden">
+                        <div class="diff-container">
+                            <div class="diff-column">
+                                <div class="diff-column-header">Original Code</div>
+                                <pre><code id="original-code-diff"></code></pre>
+                            </div>
+                            <div class="diff-column">
+                                <div class="diff-column-header">Refactored Code</div>
+                                <pre><code id="refactored-code-diff"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metadata -->
+                <div class="metadata">
+                    <span id="model-info">Model: -</span>
+                    <span id="tokens-info">Tokens: -</span>
+                    <span id="time-info">Reviewed: -</span>
+                </div>
+
+                <!-- Version Comparison -->
+                <div id="version-section" class="version-section">
+                    <div class="version-header">
+                        <h4>🔄 Version Comparison</h4>
+                        <button id="save-version-btn" class="btn-secondary-small">💾 Save Version</button>
+                    </div>
+                    <div id="versions-list" class="versions-list">
+                        <div class="versions-empty">No saved versions yet. Click "Save Version" to save this review.</div>
+                    </div>
+                    <div id="version-compare" class="version-compare hidden">
+                        <div class="compare-header">
+                            <h5>Comparing Versions</h5>
+                            <button id="close-compare-btn" class="btn-icon">✕</button>
+                        </div>
+                        <div class="compare-grid">
+                            <div class="compare-column">
+                                <div class="compare-column-header">
+                                    <span id="version-a-name">Version 1</span>
+                                </div>
+                                <div id="version-a-content" class="compare-content"></div>
+                            </div>
+                            <div class="compare-column">
+                                <div class="compare-column-header">
+                                    <span id="version-b-name">Version 2</span>
+                                </div>
+                                <div id="version-b-content" class="compare-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & Share Options -->
+                <div class="export-section">
+                    <h4>📤 Export & Share Results</h4>
+                    <div class="export-buttons">
+                        <button id="export-json-btn" class="btn-export">
+                            <span>📄 JSON</span>
+                        </button>
+                        <button id="export-md-btn" class="btn-export">
+                            <span>📝 Markdown</span>
+                        </button>
+                        <button id="export-pdf-btn" class="btn-export">
+                            <span>📑 PDF</span>
+                        </button>
+                        <button id="share-result-btn" class="btn-export btn-share">
+                            <span>🔗 Share Link</span>
+                        </button>
+                    </div>
+
+                    <!-- Share Link Display -->
+                    <div id="share-link-container" class="share-link-container hidden">
+                        <div class="share-link-header">
+                            <span class="share-icon">✅</span>
+                            <span class="share-text">Share link created!</span>
+                        </div>
+                        <div class="share-link-box">
+                            <input type="text" id="share-link-input" readonly>
+                            <button id="copy-share-link-btn" class="btn-copy-link">📋 Copy</button>
+                        </div>
+                        <p class="share-hint">Anyone with this link can view the review results.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <div id="error-section" class="error-section hidden">
+                <span class="error-icon">⚠️</span>
+                <p id="error-message">An error occurred</p>
+                <button id="retry-btn" class="btn-secondary">Try Again</button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with NestJS + OpenAI GPT-4 • <a href="https://github.com/yourusername/ai-code-reviewer" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Sign In</h2>
+                <button class="btn-icon" onclick="closeLoginModal()">✕</button>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" minlength="6">
+                </div>
+                <div id="login-error" class="form-error hidden"></div>
+                <button type="submit" class="btn-primary" id="login-submit-btn">Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <p>Don't have an account? <a href="#" onclick="switchToRegister(event)">Register</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <button class="btn-icon" onclick="closeRegisterModal()">✕</button>
+            </div>
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-name">Name</label>
+                    <input type="text" id="register-name" required placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required placeholder="••••••••" minlength="6">
+                </div>
+                <div id="register-error" class="form-error hidden"></div>
+                <button type="submit" class="btn-primary" id="register-submit-btn">Create Account</button>
+            </form>
+            <div class="modal-footer">
+                <p>Already have an account? <a href="#" onclick="switchToLogin(event)">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="stats-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-card-wide">
+            <div class="modal-header">
+                <h2>📊 Your Statistics</h2>
+                <button class="btn-icon" id="close-stats-btn">✕</button>
+            </div>
+            <div class="stats-content">
+                <!-- Overview Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="stat-total-reviews">0</div>
+                        <div class="stat-label">Total Reviews</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="stat-avg-score">0.0</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔒</div>
+                        <div class="stat-value" id="stat-security-issues">0</div>
+                        <div class="stat-label">Security Issues Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value" id="stat-perf-issues">0</div>
+                        <div class="stat-label">Performance Issues</div>
+                    </div>
+                </div>
+
+                <!-- Language Breakdown -->
+                <div class="stats-section">
+                    <h3>💻 Languages Reviewed</h3>
+                    <div id="language-breakdown" class="language-breakdown">
+                        <p class="stats-empty">No reviews yet</p>
+                    </div>
+                </div>
+
+                <!-- Badges & Achievements -->
+                <div class="stats-section">
+                    <h3>🏆 Badges & Achievements</h3>
+                    <div id="badges-container" class="badges-container">
+                        <p class="stats-empty">Complete reviews to unlock badges!</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="stats-section">
+                    <h3>📈 Recent Activity</h3>
+                    <div id="recent-activity" class="recent-activity">
+                        <p class="stats-empty">No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <button class="btn-icon" id="close-settings-btn">✕</button>
+            </div>
+            <div class="settings-content">
+                <!-- API Key Section -->
+                <div class="settings-section">
+                    <h3>🔑 OpenAI API Key</h3>
+                    <p class="settings-desc">Use your own OpenAI API key for code reviews. Your key is stored securely in your browser.</p>
+
+                    <div class="form-group">
+                        <label for="api-key-input">API Key</label>
+                        <input type="password" id="api-key-input" placeholder="sk-..." autocomplete="off">
+                    </div>
+
+                    <div class="settings-actions">
+                        <button id="save-api-key-btn" class="btn-primary">💾 Save API Key</button>
+                        <button id="clear-api-key-btn" class="btn-secondary-small">Clear</button>
+                    </div>
+
+                    <div id="api-key-status" class="api-key-status hidden">
+                        <span class="status-icon">✅</span>
+                        <span class="status-text">API Key saved successfully!</span>
+                    </div>
+                </div>
+
+                <!-- Other Settings -->
+                <div class="settings-section">
+                    <h3>🎨 Preferences</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="show-line-numbers" checked>
+                            Show line numbers in code
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="auto-save-reviews" checked>
+                            Auto-save review results
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Ignore Rules Section -->
+                <div class="settings-section">
+                    <h3>🚫 Ignore Rules</h3>
+                    <p class="settings-desc">Define patterns to exclude sections of code from review. Use comment markers in your code.</p>
+
+                    <div class="ignore-rules-examples">
+                        <div class="example-item">
+                            <code>// @ai-ignore-start</code> ... <code>// @ai-ignore-end</code>
+                            <span class="example-desc">Ignore block</span>
+                        </div>
+                        <div class="example-item">
+                            <code>// @ai-ignore-line</code>
+                            <span class="example-desc">Ignore single line</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enable-ignore-rules" checked>
+                            Enable ignore rules processing
+                        </label>
+                    </div>
+
+                    <div class="ignore-stats" id="ignore-stats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Modal -->
+    <div id="chat-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-card-chat">
+            <div class="modal-header">
+                <h2>💬 AI Code Assistant</h2>
+                <button class="btn-icon" id="close-chat-btn">✕</button>
+            </div>
+            <div class="chat-content">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-message system">
+                        <div class="message-bubble">
+                            👋 Hi! I'm your AI code assistant. Ask me anything about your code, programming concepts, or best practices!
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <textarea
+                        id="chat-input"
+                        class="chat-input"
+                        placeholder="Ask a question about your code..."
+                        rows="2"
+                    ></textarea>
+                    <button id="send-chat-btn" class="btn-send-chat">
+                        <span>📤</span> Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
